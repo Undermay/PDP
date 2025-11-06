@@ -1,10 +1,16 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib
+import os
 
 # 设置中文字体支持
 matplotlib.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'DejaVu Sans']
 matplotlib.rcParams['axes.unicode_minus'] = False
+
+# 创建输出目录
+output_dir = "output"
+if not os.path.exists(output_dir):
+    os.makedirs(output_dir)
 
 def generate_drone_trajectory_image(size=256, line_width=3):
     """
@@ -186,7 +192,41 @@ def main():
     plt.suptitle('图像噪声添加实验：无人机轨迹在不同噪声下的退化', fontsize=14, fontweight='bold')
     plt.tight_layout()
     
-    # 显示图像
+    # 保存组合图像
+    plt.savefig(os.path.join(output_dir, 'noise_comparison.png'), dpi=300, bbox_inches='tight')
+    print(f"组合图像已保存至: {os.path.join(output_dir, 'noise_comparison.png')}")
+    
+    # 保存原始图像
+    plt.figure(figsize=(6, 6))
+    plt.imshow(original_image, cmap='gray', vmin=0, vmax=255)
+    plt.title('原始无人机轨迹图像', fontsize=12)
+    plt.axis('off')
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'original_trajectory.png'), dpi=300, bbox_inches='tight')
+    plt.close()
+    print(f"原始图像已保存至: {os.path.join(output_dir, 'original_trajectory.png')}")
+    
+    # 保存高斯噪声图像
+    plt.figure(figsize=(6, 6))
+    plt.imshow(gaussian_noisy_image, cmap='gray', vmin=0, vmax=255)
+    plt.title(f'高斯噪声图像 (PSNR: {psnr_gaussian} dB)', fontsize=12)
+    plt.axis('off')
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'gaussian_noise.png'), dpi=300, bbox_inches='tight')
+    plt.close()
+    print(f"高斯噪声图像已保存至: {os.path.join(output_dir, 'gaussian_noise.png')}")
+    
+    # 保存椒盐噪声图像
+    plt.figure(figsize=(6, 6))
+    plt.imshow(salt_pepper_noisy_image, cmap='gray', vmin=0, vmax=255)
+    plt.title(f'椒盐噪声图像 (PSNR: {psnr_salt_pepper} dB)', fontsize=12)
+    plt.axis('off')
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'salt_pepper_noise.png'), dpi=300, bbox_inches='tight')
+    plt.close()
+    print(f"椒盐噪声图像已保存至: {os.path.join(output_dir, 'salt_pepper_noise.png')}")
+    
+    # 显示组合图像
     plt.show()
 
 if __name__ == "__main__":
